@@ -1,0 +1,12 @@
+TARESUELTO · PÁGINA EN UN SOLO ARCHIVO
+=======================================
+index.html ......... TODA la página (inicio, registro, login, reservar,
+                     mis citas y panel de Gaby). Ya tiene las claves de Supabase.
+base-de-datos.sql .. Se pega una sola vez en Supabase › SQL Editor › Run.
+
+Para publicar: Netlify › tu sitio › Deploys › arrastra esta carpeta
+(o solo el archivo index.html).
+
+Supabase › Authentication › URL Configuration:
+- Site URL: https://prismatic-kashata-bc0e01.netlify.app
+- Redirect URLs: https://prismatic-kashata-bc0e01.netlify.app/**
