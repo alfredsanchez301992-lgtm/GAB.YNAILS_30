@@ -25,7 +25,12 @@ alter table public.perfiles
 -- 2) RESERVAS: a qué profesional va cada cita
 alter table public.reservas
   add column if not exists profesional_id uuid references public.perfiles (id) on delete set null,
-  add column if not exists notificada_en  timestamptz;
+  add column if not exists notificada_en  timestamptz,
+  add column if not exists editada_en     timestamptz;   -- última vez que la profesional cambió la cita
+
+-- Enlace privado del calendario de cada profesional (para el calendario del teléfono)
+alter table public.perfiles
+  add column if not exists calendario_token uuid not null default gen_random_uuid();
 create index if not exists reservas_profesional_idx on public.reservas (profesional_id);
 
 -- Las citas viejas se le asignan a la primera profesional (Gaby)
@@ -104,7 +109,7 @@ create policy "ver reservas" on public.reservas for select to authenticated
 drop policy if exists "crear reserva" on public.reservas;
 create policy "crear reserva" on public.reservas for insert to authenticated
   with check (cliente_id = auth.uid() and estado = 'pendiente' and notificada_en is null
-              and public.es_profesional_aprobada(profesional_id));
+              and editada_en is null and public.es_profesional_aprobada(profesional_id));
 
 drop policy if exists "profesional gestiona" on public.reservas;
 create policy "profesional gestiona" on public.reservas for update to authenticated
@@ -112,17 +117,40 @@ create policy "profesional gestiona" on public.reservas for update to authentica
   with check (profesional_id = auth.uid());
 
 -- 6) Candado extra: qué cambios se permiten en una cita
+--    · El cliente solo puede cancelar.
+--    · La profesional puede editar la cita completa (fecha, hora, servicios,
+--      dirección, nota) mientras esté pendiente o confirmada, y cambiar el estado.
 create or replace function public.proteger_reserva()
 returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  cambio_datos boolean;
 begin
   if auth.uid() is null then return new; end if;   -- cambios del sistema (avisos)
   if new.cliente_id is distinct from old.cliente_id or new.profesional_id is distinct from old.profesional_id
-     or new.codigo is distinct from old.codigo or new.personas is distinct from old.personas
+     or new.codigo is distinct from old.codigo or new.notificada_en is distinct from old.notificada_en
+     or new.creado_en is distinct from old.creado_en then
+    raise exception 'Ese dato de la cita no se puede cambiar';
+  end if;
+
+  cambio_datos := new.personas is distinct from old.personas
      or new.fecha is distinct from old.fecha or new.hora is distinct from old.hora
      or new.direccion is distinct from old.direccion or new.edificio is distinct from old.edificio
-     or new.apartamento is distinct from old.apartamento or new.nota is distinct from old.nota
-     or new.notificada_en is distinct from old.notificada_en then
-    raise exception 'Solo se puede cambiar el estado de la cita';
+     or new.apartamento is distinct from old.apartamento or new.nota is distinct from old.nota;
+
+  if cambio_datos then
+    if auth.uid() is distinct from old.profesional_id then
+      raise exception 'Solo la profesional puede editar la cita';
+    end if;
+    if old.estado not in ('pendiente', 'confirmada') then
+      raise exception 'Esta cita ya no se puede editar';
+    end if;
+    if jsonb_typeof(new.personas) <> 'array' or jsonb_array_length(new.personas) = 0
+       or trim(coalesce(new.direccion, '')) = '' or trim(coalesce(new.hora, '')) = '' then
+      raise exception 'Faltan datos de la cita';
+    end if;
+    new.editada_en := now();
+  else
+    new.editada_en := old.editada_en;   -- nadie lo cambia a mano
   end if;
   if new.estado is distinct from old.estado then
     if auth.uid() = old.profesional_id then

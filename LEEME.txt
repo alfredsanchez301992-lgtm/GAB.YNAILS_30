@@ -7,6 +7,8 @@ base-de-datos.sql .................. Base de datos inicial (ya corrida).
 actualizacion-profesionales.sql .... ACTUALIZACIÓN 2: profesionales, avisos y seguridad.
 supabase/functions/notificar-cita .. Función que manda el WhatsApp y el correo
                                      a la profesional cuando le llega una cita.
+supabase/functions/calendario ...... Función del calendario del teléfono de cada
+                                     profesional (se actualiza solo).
 
 CÓMO FUNCIONA AHORA
 - Cualquier profesional se registra en ?p=registro-profesional. Queda "en revisión".
@@ -15,6 +17,12 @@ CÓMO FUNCIONA AHORA
 - A la profesional le llega: WhatsApp + correo + aparece en vivo en su panel.
 - Solo ella puede ACEPTAR la cita, y solo desde su panel (?p=panel).
   Ni el cliente ni otra profesional pueden aceptarla.
+- Panel › Calendario: vista por mes con todas sus citas. Con un botón la
+  profesional agrega sus citas a Google Calendar o al iPhone, y se actualizan
+  solas cada vez que un cliente reserva o ella edita una cita.
+- La profesional puede EDITAR la cita completa (fecha, hora, servicios,
+  personas, dirección y nota) mientras esté pendiente o confirmada.
+  El cliente ve el aviso "La profesional actualizó esta cita".
 
 PASOS PARA ACTIVARLO (en este orden)
 1) Supabase › SQL Editor › New query › pega actualizacion-profesionales.sql › Run
@@ -23,6 +31,8 @@ PASOS PARA ACTIVARLO (en este orden)
    - Pega el contenido de supabase/functions/notificar-cita/index.ts › Deploy
    - En los ajustes (Details) de la función, APAGA "Enforce JWT verification"
      (Verify JWT) y guarda.
+2b) Repite lo mismo con otra función llamada: calendario
+   - Pega supabase/functions/calendario/index.ts › Deploy › apaga "Verify JWT".
 3) Correo (Gmail):
    - En la cuenta de Gmail que enviará los avisos activa la verificación en 2 pasos.
    - myaccount.google.com/apppasswords › crea una contraseña de aplicación.
