@@ -53,7 +53,7 @@ begin
     new.email,
     case when lower(new.email) = 'alfredsanchez301992@gmail.com' then 'admin'   -- administrador de TaResuelto
          when es_pro then 'profesional' else 'cliente' end,
-    lower(new.email) = 'alfredsanchez301992@gmail.com',                                   -- toda profesional nueva empieza SIN aprobar
+    lower(new.email) = 'alfredsanchez301992@gmail.com',                                   -- toda profesional nueva empieza SIN aprobar (solo el admin queda aprobado)
     case when es_pro then coalesce(m ->> 'whatsapp', m ->> 'telefono') end,
     case when es_pro then m ->> 'instagram' end,
     case when es_pro then m ->> 'zona' end,
