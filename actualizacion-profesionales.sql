@@ -290,3 +290,16 @@ create policy "crear reserva" on public.reservas for insert to authenticated
   with check (cliente_id = auth.uid() and public.mi_rol() = 'cliente' and estado = 'pendiente'
               and notificada_en is null and editada_en is null
               and public.es_profesional_aprobada(profesional_id));
+
+-- 13) Reservar con al menos 2 horas de anticipación (hora de República Dominicana)
+create or replace function public.momento_cita(f date, h text)
+returns timestamptz language sql stable set search_path = public as $$
+  select (f + (to_timestamp(trim(h), 'HH12:MI AM') at time zone current_setting('TimeZone'))::time)
+         at time zone 'America/Santo_Domingo';
+$$;
+drop policy if exists "crear reserva" on public.reservas;
+create policy "crear reserva" on public.reservas for insert to authenticated
+  with check (cliente_id = auth.uid() and public.mi_rol() = 'cliente' and estado = 'pendiente'
+              and notificada_en is null and editada_en is null
+              and public.es_profesional_aprobada(profesional_id)
+              and public.momento_cita(fecha, hora) >= now() + interval '110 minutes');
