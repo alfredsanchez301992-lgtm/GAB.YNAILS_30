@@ -272,3 +272,14 @@ revoke execute on function public.es_profesional_aprobada(uuid) from public, ano
 revoke execute on function public.mi_aprobado() from public, anon;
 revoke execute on function public.mi_rol() from public, anon;
 grant execute on function public.es_admin(), public.es_profesional(), public.es_profesional_aprobada(uuid), public.mi_aprobado(), public.mi_rol() to authenticated;
+
+-- 11) El cliente ve el WhatsApp de la profesional solo si tiene una cita con ella
+create or replace function public.whatsapp_profesional(p uuid)
+returns text language sql stable security definer set search_path = public as $$
+  select coalesce(nullif(pr.whatsapp, ''), pr.telefono)
+  from public.perfiles pr
+  where pr.id = p and pr.rol = 'profesional'
+    and exists (select 1 from public.reservas r where r.profesional_id = p and r.cliente_id = auth.uid());
+$$;
+revoke execute on function public.whatsapp_profesional(uuid) from public, anon;
+grant execute on function public.whatsapp_profesional(uuid) to authenticated;
