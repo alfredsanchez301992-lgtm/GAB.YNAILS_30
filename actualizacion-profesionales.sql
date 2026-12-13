@@ -303,3 +303,20 @@ create policy "crear reserva" on public.reservas for insert to authenticated
               and notificada_en is null and editada_en is null
               and public.es_profesional_aprobada(profesional_id)
               and public.momento_cita(fecha, hora) >= now() + interval '110 minutes');
+
+-- 14) Sin registro abierto de profesionales: toda cuenta nueva es de cliente.
+--     El administrador convierte a un cliente en profesional desde su panel (pestaña Clientes).
+create or replace function public.crear_perfil()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  m jsonb := coalesce(new.raw_user_meta_data, '{}'::jsonb);
+  es_admin boolean := lower(new.email) = 'alfredsanchez301992@gmail.com';
+begin
+  insert into public.perfiles (id, nombre, telefono, correo, rol, aprobado)
+  values (new.id, coalesce(m ->> 'nombre', split_part(new.email, '@', 1)), m ->> 'telefono', new.email,
+          case when es_admin then 'admin' else 'cliente' end, es_admin)
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+revoke execute on function public.crear_perfil() from public, anon, authenticated;

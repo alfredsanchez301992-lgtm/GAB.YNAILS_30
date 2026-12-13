@@ -11,7 +11,8 @@ supabase/functions/calendario ...... Función del calendario del teléfono de ca
                                      profesional (se actualiza solo).
 
 CÓMO FUNCIONA AHORA
-- Cualquier profesional se registra en ?p=registro-profesional. Queda "en revisión".
+- No hay registro abierto de profesionales: la persona se registra como cliente
+  y el administrador la convierte en profesional (?p=admin › Clientes).
 - El administrador la aprueba en ?p=admin (pestaña "Por revisar" › Aprobar).
   Ahí también puede pausarla o rechazarla.
 - El cliente elige la profesional al reservar. La cita queda PENDIENTE.
