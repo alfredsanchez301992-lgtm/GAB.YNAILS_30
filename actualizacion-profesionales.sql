@@ -214,3 +214,44 @@ create trigger al_crear_reserva
 --
 --  update public.perfiles set aprobado = true where correo = 'CORREO@gmail.com' and rol = 'profesional';
 -- =====================================================================
+
+
+-- =====================================================================
+--  9) ADMINISTRADOR DE LA PÁGINA (aprueba o rechaza profesionales)
+-- =====================================================================
+alter table public.perfiles drop constraint if exists perfiles_rol_check;
+alter table public.perfiles add constraint perfiles_rol_check check (rol in ('cliente', 'profesional', 'admin'));
+
+create or replace function public.es_admin()
+returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce(public.mi_rol() = 'admin', false);
+$$;
+
+-- El administrador ve todos los perfiles y todas las citas
+drop policy if exists "ver perfiles" on public.perfiles;
+create policy "ver perfiles" on public.perfiles for select to authenticated
+  using (
+    id = auth.uid()
+    or public.es_admin()
+    or exists (select 1 from public.reservas r where r.cliente_id = perfiles.id and r.profesional_id = auth.uid())
+  );
+
+drop policy if exists "ver reservas" on public.reservas;
+create policy "ver reservas" on public.reservas for select to authenticated
+  using (cliente_id = auth.uid() or profesional_id = auth.uid() or public.es_admin());
+
+-- Solo el administrador puede aprobar, pausar o rechazar profesionales
+drop policy if exists "admin gestiona perfiles" on public.perfiles;
+create policy "admin gestiona perfiles" on public.perfiles for update to authenticated
+  using (public.es_admin())
+  with check (public.es_admin());
+
+-- =====================================================================
+--  HACERTE ADMINISTRADOR (una sola vez):
+--  1) Regístrate en la página como cliente con tu correo.
+--  2) Corre esta línea poniendo tu correo:
+--
+--  update public.perfiles set rol = 'admin', aprobado = true where correo = 'TU_CORREO@gmail.com';
+--
+--  Después entra a la página › Iniciar sesión › te lleva al panel de administrador (?p=admin).
+-- =====================================================================

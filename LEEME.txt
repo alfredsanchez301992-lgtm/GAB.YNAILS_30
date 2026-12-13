@@ -12,7 +12,8 @@ supabase/functions/calendario ...... Función del calendario del teléfono de ca
 
 CÓMO FUNCIONA AHORA
 - Cualquier profesional se registra en ?p=registro-profesional. Queda "en revisión".
-- TaResuelto la aprueba (Supabase › Table Editor › perfiles › aprobado = TRUE).
+- El administrador la aprueba en ?p=admin (pestaña "Por revisar" › Aprobar).
+  Ahí también puede pausarla o rechazarla.
 - El cliente elige la profesional al reservar. La cita queda PENDIENTE.
 - A la profesional le llega: WhatsApp + correo + aparece en vivo en su panel.
 - Solo ella puede ACEPTAR la cita, y solo desde su panel (?p=panel).
