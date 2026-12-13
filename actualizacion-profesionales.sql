@@ -283,3 +283,10 @@ returns text language sql stable security definer set search_path = public as $$
 $$;
 revoke execute on function public.whatsapp_profesional(uuid) from public, anon;
 grant execute on function public.whatsapp_profesional(uuid) to authenticated;
+
+-- 12) Solo los clientes pueden reservar (ni profesionales ni administrador)
+drop policy if exists "crear reserva" on public.reservas;
+create policy "crear reserva" on public.reservas for insert to authenticated
+  with check (cliente_id = auth.uid() and public.mi_rol() = 'cliente' and estado = 'pendiente'
+              and notificada_en is null and editada_en is null
+              and public.es_profesional_aprobada(profesional_id));
