@@ -125,7 +125,12 @@ Deno.serve(async (req) => {
   const resultado: Record<string, string> = {};
   const [c, w] = await Promise.allSettled([
     enviarCorreo(pro.correo ?? "", asunto, html, texto),
-    enviarWhatsApp(numeroWhatsApp(pro.whatsapp || pro.telefono), [nombrePro, fecha, cita.hora, cita.codigo]),
+    // Plantilla "nueva_cita" con 8 datos: profesional, cliente, fecha, hora, dirección, servicios, nota, código
+    // (WhatsApp no permite saltos de línea dentro de cada dato)
+    enviarWhatsApp(numeroWhatsApp(pro.whatsapp || pro.telefono), [
+      nombrePro, nombreCli, fecha, cita.hora, lugar || "—",
+      servicios.join("; "), (cita.nota || "Sin nota").replace(/\s+/g, " ").slice(0, 300), cita.codigo,
+    ].map((x) => String(x).replace(/[\r\n\t]+/g, " ").replace(/ {4,}/g, " ").trim() || "—")),
   ]);
   resultado.correo = c.status === "fulfilled" ? c.value : "error: " + String(c.reason);
   resultado.whatsapp = w.status === "fulfilled" ? w.value : "error: " + String(w.reason);

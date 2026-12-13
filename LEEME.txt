@@ -44,10 +44,16 @@ PASOS PARA ACTIVARLO (en este orden)
    - Registra el número de TaResuelto. OJO: un número usado en la API
      no puede estar al mismo tiempo en la app normal de WhatsApp.
    - Crea una plantilla llamada nueva_cita, categoría "Utilidad", idioma Español,
-     con este texto:
-       Hola {{1}}, tienes una nueva solicitud de cita en TaResuelto para el
-       {{2}} a las {{3}} (código {{4}}). Entra a tu panel para aceptarla o
-       rechazarla: https://prismatic-kashata-bc0e01.netlify.app/?p=panel
+     con este texto (8 datos):
+       Hola {{1}}, tienes una nueva solicitud de cita en TaResuelto.
+       Cliente: {{2}}
+       Fecha: {{3}}
+       Hora: {{4}}
+       Dirección: {{5}}
+       Servicios: {{6}}
+       Nota: {{7}}
+       Código: {{8}}
+       Acéptala o recházala en tu panel: https://prismatic-kashata-bc0e01.netlify.app/?p=panel
    - Supabase › Edge Functions › Secrets: WHATSAPP_TOKEN = token permanente
                                           WHATSAPP_PHONE_ID = Phone number ID
    Si el WhatsApp todavía no está listo, el correo y el panel funcionan igual.
