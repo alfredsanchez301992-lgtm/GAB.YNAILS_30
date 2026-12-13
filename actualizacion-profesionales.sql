@@ -51,8 +51,9 @@ begin
     coalesce(m ->> 'nombre', split_part(new.email, '@', 1)),
     m ->> 'telefono',
     new.email,
-    case when es_pro then 'profesional' else 'cliente' end,
-    false,                                   -- toda profesional nueva empieza SIN aprobar
+    case when lower(new.email) = 'alfredsanchez301992@gmail.com' then 'admin'   -- administrador de TaResuelto
+         when es_pro then 'profesional' else 'cliente' end,
+    lower(new.email) = 'alfredsanchez301992@gmail.com',                                   -- toda profesional nueva empieza SIN aprobar
     case when es_pro then coalesce(m ->> 'whatsapp', m ->> 'telefono') end,
     case when es_pro then m ->> 'instagram' end,
     case when es_pro then m ->> 'zona' end,
@@ -246,10 +247,15 @@ create policy "admin gestiona perfiles" on public.perfiles for update to authent
   using (public.es_admin())
   with check (public.es_admin());
 
+-- Administrador de TaResuelto: alfredsanchez301992@gmail.com
+-- (si la cuenta ya existe se vuelve administrador ahora; si no, al registrarse)
+update public.perfiles set rol = 'admin', aprobado = true
+where lower(correo) = 'alfredsanchez301992@gmail.com';
+
 -- =====================================================================
---  HACERTE ADMINISTRADOR (una sola vez):
---  1) Regístrate en la página como cliente con tu correo.
---  2) Corre esta línea poniendo tu correo:
+--  OTRO ADMINISTRADOR (si algún día hace falta):
+--  1) Que se registre en la página como cliente.
+--  2) Corre esta línea con su correo:
 --
 --  update public.perfiles set rol = 'admin', aprobado = true where correo = 'TU_CORREO@gmail.com';
 --
