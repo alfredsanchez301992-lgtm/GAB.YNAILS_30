@@ -261,3 +261,14 @@ where lower(correo) = 'alfredsanchez301992@gmail.com';
 --
 --  Después entra a la página › Iniciar sesión › te lleva al panel de administrador (?p=admin).
 -- =====================================================================
+
+-- 10) Cerrar funciones internas (recomendación de seguridad de Supabase)
+revoke execute on function public.avisar_cita_nueva() from public, anon, authenticated;
+revoke execute on function public.crear_perfil() from public, anon, authenticated;
+revoke execute on function public.proteger_reserva() from public, anon, authenticated;
+revoke execute on function public.es_admin() from public, anon;
+revoke execute on function public.es_profesional() from public, anon;
+revoke execute on function public.es_profesional_aprobada(uuid) from public, anon;
+revoke execute on function public.mi_aprobado() from public, anon;
+revoke execute on function public.mi_rol() from public, anon;
+grant execute on function public.es_admin(), public.es_profesional(), public.es_profesional_aprobada(uuid), public.mi_aprobado(), public.mi_rol() to authenticated;
