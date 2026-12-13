@@ -11,8 +11,8 @@ supabase/functions/calendario ...... Función del calendario del teléfono de ca
                                      profesional (se actualiza solo).
 
 CÓMO FUNCIONA AHORA
-- No hay registro abierto de profesionales: la persona se registra como cliente
-  y el administrador la convierte en profesional (?p=admin › Clientes).
+- No hay registro de profesionales: toda cuenta nueva es de cliente (solo reserva).
+  Por ahora la única profesional es Gaby; con una sola, el paso "Elige tu profesional" no se muestra.
 - El administrador la aprueba en ?p=admin (pestaña "Por revisar" › Aprobar).
   Ahí también puede pausarla o rechazarla.
 - El cliente elige la profesional al reservar. La cita queda PENDIENTE.
